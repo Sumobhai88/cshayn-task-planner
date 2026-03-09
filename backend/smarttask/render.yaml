@@ -1,0 +1,62 @@
+services:
+  - type: redis
+    name: smarttask-redis
+    plan: free
+
+  - type: web
+    name: smarttask-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn smarttask.wsgi:application
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: smarttask-backend.onrender.com
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: smarttask-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: redis
+          name: smarttask-redis
+          property: connectionString
+
+  - type: worker
+    name: smarttask-celery-worker
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A smarttask worker -l info
+    envVars:
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: smarttask-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: redis
+          name: smarttask-redis
+          property: connectionString
+
+  - type: worker
+    name: smarttask-celery-beat
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A smarttask beat -l info
+    envVars:
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: smarttask-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: redis
+          name: smarttask-redis
+          property: connectionString

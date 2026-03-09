@@ -1,0 +1,3 @@
+web: gunicorn smarttask.wsgi:application
+worker: celery -A smarttask worker -l info
+beat: celery -A smarttask beat -l info

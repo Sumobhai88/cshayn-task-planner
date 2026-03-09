@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.log
+.venv/
+venv/
+backend/smarttask/staticfiles/
+
+# Node
+node_modules/
+dist/
+
+# Env
+.env
+*.env.local
+celerybeat-schedule
+
+# OS
+.DS_Store
+Thumbs.db
